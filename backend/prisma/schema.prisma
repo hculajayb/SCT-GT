@@ -1,0 +1,345 @@
+// ============================================================
+// PRISMA SCHEMA — Sistema Transmetro Guatemala
+// TechieGT para Municipalidad de Guatemala
+// ============================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Municipalidad {
+  id           Int        @id @default(autoincrement())
+  nombre       String     @unique @db.VarChar(150)
+  departamento String     @default("Guatemala") @db.VarChar(100)
+  telefono     String?    @db.VarChar(20)
+  direccion    String?    @db.VarChar(255)
+  creado_at    DateTime   @default(now())
+  lineas       Linea[]
+  estaciones   Estacion[]
+
+  @@map("municipalidad")
+}
+
+model Linea {
+  id                 Int             @id @default(autoincrement())
+  numero             Int             @unique
+  nombre             String          @db.VarChar(200)
+  origen             String          @db.VarChar(150)
+  destino            String          @db.VarChar(150)
+  distancia_total_km Decimal?        @db.Decimal(8, 2)
+  activa             Boolean         @default(true)
+  mapa_url           String?         @db.VarChar(500)
+  municipalidad_id   Int
+  creado_at          DateTime        @default(now())
+  municipalidad      Municipalidad   @relation(fields: [municipalidad_id], references: [id])
+  estaciones         LineaEstacion[]
+  buses              Bus[]
+  horarios           HorarioLinea[]
+  recorridos         RecorridoBus[]
+
+  @@map("linea")
+}
+
+model Estacion {
+  id                      Int             @id @default(autoincrement())
+  nombre                  String          @unique @db.VarChar(150)
+  zona                    Int
+  direccion               String?         @db.VarChar(255)
+  capacidad_max_pasajeros Int             @default(200)
+  tiene_parqueo           Boolean         @default(false)
+  latitud                 Float?
+  longitud                Float?
+  municipalidad_id        Int
+  creado_at               DateTime        @default(now())
+  municipalidad           Municipalidad   @relation(fields: [municipalidad_id], references: [id])
+  lineas                  LineaEstacion[]
+  accesos                 Acceso[]
+  parqueos                Parqueo[]
+  operador                Operador?
+  pc_trabajo              PcTrabajo?
+  alertas                 AlertaCapacidad[]
+  recorridos              RecorridoBus[]
+
+  @@map("estacion")
+}
+
+model LineaEstacion {
+  id                          Int      @id @default(autoincrement())
+  linea_id                    Int
+  estacion_id                 Int
+  orden_secuencia             Int
+  distancia_desde_anterior_km Decimal? @db.Decimal(6, 2)
+  creado_at                   DateTime @default(now())
+  linea                       Linea    @relation(fields: [linea_id], references: [id], onDelete: Cascade)
+  estacion                    Estacion @relation(fields: [estacion_id], references: [id], onDelete: Cascade)
+
+  @@unique([linea_id, orden_secuencia])
+  @@unique([linea_id, estacion_id])
+  @@map("linea_estacion")
+}
+
+model Acceso {
+  id          Int                @id @default(autoincrement())
+  nombre      String             @db.VarChar(100)
+  descripcion String?
+  tipo        TipoAcceso         @default(MIXTO)
+  estacion_id Int
+  creado_at   DateTime           @default(now())
+  estacion    Estacion           @relation(fields: [estacion_id], references: [id], onDelete: Cascade)
+  guardias    GuardiaSeguridad[]
+
+  @@map("acceso")
+}
+
+model Parqueo {
+  id          Int      @id @default(autoincrement())
+  nombre      String   @db.VarChar(100)
+  capacidad   Int      @default(10)
+  estacion_id Int
+  creado_at   DateTime @default(now())
+  estacion    Estacion @relation(fields: [estacion_id], references: [id], onDelete: Cascade)
+  buses       Bus[]
+
+  @@map("parqueo")
+}
+
+model Bus {
+  id                      Int               @id @default(autoincrement())
+  numero_placa            String            @unique @db.VarChar(20)
+  capacidad_max_pasajeros Int               @default(80)
+  pasajeros_actuales      Int               @default(0)
+  estado                  EstadoBus         @default(ACTIVO)
+  modelo                  String?           @db.VarChar(100)
+  anio                    Int?
+  linea_id                Int?
+  parqueo_id              Int
+  creado_at               DateTime          @default(now())
+  actualizado_at          DateTime          @updatedAt
+  linea                   Linea?            @relation(fields: [linea_id], references: [id], onDelete: SetNull)
+  parqueo                 Parqueo           @relation(fields: [parqueo_id], references: [id])
+  piloto                  Piloto?
+  alertas                 AlertaCapacidad[]
+  recorridos              RecorridoBus[]
+
+  @@map("bus")
+}
+
+model Piloto {
+  id               Int                  @id @default(autoincrement())
+  nombres          String               @db.VarChar(100)
+  apellidos        String               @db.VarChar(100)
+  dpi              String               @unique @db.VarChar(20)
+  fecha_nacimiento DateTime?            @db.Date
+  telefono         String?              @db.VarChar(20)
+  email            String?              @db.VarChar(150)
+  estado           EstadoPiloto         @default(ACTIVO)
+  bus_id           Int?                 @unique
+  creado_at        DateTime             @default(now())
+  bus              Bus?                 @relation(fields: [bus_id], references: [id], onDelete: SetNull)
+  historial_educativo HistorialEducativo[]
+  direccion        DireccionPiloto?
+
+  @@map("piloto")
+}
+
+model HistorialEducativo {
+  id              Int          @id @default(autoincrement())
+  piloto_id       Int
+  nivel           NivelEducativo
+  institucion     String?      @db.VarChar(200)
+  titulo          String?      @db.VarChar(200)
+  anio_graduacion Int?
+  creado_at       DateTime     @default(now())
+  piloto          Piloto       @relation(fields: [piloto_id], references: [id], onDelete: Cascade)
+
+  @@map("historial_educativo")
+}
+
+model DireccionPiloto {
+  id                  Int      @id @default(autoincrement())
+  piloto_id           Int      @unique
+  calle               String?  @db.VarChar(255)
+  zona                Int?
+  municipio           String?  @db.VarChar(100)
+  departamento        String?  @db.VarChar(100)
+  telefono_residencia String?  @db.VarChar(20)
+  creado_at           DateTime @default(now())
+  piloto              Piloto   @relation(fields: [piloto_id], references: [id], onDelete: Cascade)
+
+  @@map("direccion_piloto")
+}
+
+model GuardiaSeguridad {
+  id          Int      @id @default(autoincrement())
+  nombres     String   @db.VarChar(100)
+  apellidos   String   @db.VarChar(100)
+  dpi         String   @unique @db.VarChar(20)
+  turno       Turno    @default(DIURNO)
+  acceso_id   Int
+  creado_at   DateTime @default(now())
+  acceso      Acceso   @relation(fields: [acceso_id], references: [id], onDelete: Cascade)
+
+  @@map("guardia_seguridad")
+}
+
+model Operador {
+  id          Int       @id @default(autoincrement())
+  nombres     String    @db.VarChar(100)
+  apellidos   String    @db.VarChar(100)
+  dpi         String    @unique @db.VarChar(20)
+  telefono    String?   @db.VarChar(20)
+  email       String?   @db.VarChar(150)
+  turno       Turno     @default(DIURNO)
+  estacion_id Int       @unique
+  creado_at   DateTime  @default(now())
+  estacion    Estacion  @relation(fields: [estacion_id], references: [id])
+  pc_trabajo  PcTrabajo?
+
+  @@map("operador")
+}
+
+model PcTrabajo {
+  id               Int      @id @default(autoincrement())
+  codigo           String   @unique @db.VarChar(50)
+  ip_address       String?  @db.VarChar(45)
+  sistema_operativo String? @db.VarChar(100)
+  estacion_id      Int      @unique
+  operador_id      Int?     @unique
+  creado_at        DateTime @default(now())
+  estacion         Estacion @relation(fields: [estacion_id], references: [id], onDelete: Cascade)
+  operador         Operador? @relation(fields: [operador_id], references: [id], onDelete: SetNull)
+
+  @@map("pc_trabajo")
+}
+
+model AlertaCapacidad {
+  id          Int          @id @default(autoincrement())
+  bus_id      Int
+  estacion_id Int?
+  tipo        TipoAlerta
+  mensaje     String
+  activa      Boolean      @default(true)
+  creada_at   DateTime     @default(now())
+  resuelta_at DateTime?
+  bus         Bus          @relation(fields: [bus_id], references: [id], onDelete: Cascade)
+  estacion    Estacion?    @relation(fields: [estacion_id], references: [id], onDelete: SetNull)
+
+  @@map("alerta_capacidad")
+}
+
+// ============================================================
+// ENUMS
+// ============================================================
+enum TipoAcceso {
+  ENTRADA
+  SALIDA
+  MIXTO
+}
+
+enum EstadoBus {
+  ACTIVO
+  INACTIVO
+  MANTENIMIENTO
+}
+
+enum EstadoPiloto {
+  ACTIVO
+  INACTIVO
+  SUSPENDIDO
+}
+
+enum NivelEducativo {
+  PRIMARIA
+  BASICO
+  DIVERSIFICADO
+  UNIVERSITARIO
+  POSTGRADO
+}
+
+enum Turno {
+  DIURNO
+  NOCTURNO
+  COMPLETO
+}
+
+enum TipoAlerta {
+  SOBRECAPACIDAD
+  ESPERA_EXTENDIDA
+}
+
+enum RolUsuario {
+  ADMIN
+  SUPERVISOR
+  OPERADOR
+  LECTOR
+}
+
+model Usuario {
+  id             Int        @id @default(autoincrement())
+  nombre         String     @db.VarChar(100)
+  email          String     @unique @db.VarChar(150)
+  password       String     @db.VarChar(255)
+  rol            RolUsuario @default(LECTOR)
+  activo         Boolean    @default(true)
+  creado_at      DateTime   @default(now())
+  actualizado_at DateTime   @updatedAt
+
+  @@map("usuario")
+}
+
+// RF-05: Horarios de servicio por línea, diferenciados por tipo de día
+model HorarioLinea {
+  id          Int      @id @default(autoincrement())
+  linea_id    Int
+  tipo_dia    TipoDia
+  hora_inicio String   @db.VarChar(5)
+  hora_fin    String   @db.VarChar(5)
+  creado_at   DateTime @default(now())
+  linea       Linea    @relation(fields: [linea_id], references: [id], onDelete: Cascade)
+
+  @@unique([linea_id, tipo_dia])
+  @@map("horario_linea")
+}
+
+// RF-17: Trazabilidad — historial de visitas de cada bus a cada estación
+model RecorridoBus {
+  id                    Int      @id @default(autoincrement())
+  bus_id                Int
+  estacion_id           Int
+  linea_id              Int?
+  orden_visita          Int
+  fecha_visita          DateTime @db.Date
+  hora_llegada          DateTime @default(now())
+  pasajeros_registrados Int      @default(0)
+  creado_at             DateTime @default(now())
+  bus                   Bus      @relation(fields: [bus_id], references: [id], onDelete: Cascade)
+  estacion              Estacion @relation(fields: [estacion_id], references: [id], onDelete: Cascade)
+  linea                 Linea?   @relation(fields: [linea_id], references: [id], onDelete: SetNull)
+
+  @@map("recorrido_bus")
+}
+
+// RNF-07: Log de auditoría de operaciones críticas
+model LogAuditoria {
+  id             Int      @id @default(autoincrement())
+  usuario_id     Int?
+  usuario_nombre String?  @db.VarChar(100)
+  accion         String   @db.VarChar(50)
+  tabla_afectada String   @db.VarChar(100)
+  registro_id    Int?
+  descripcion    String?
+  creado_at      DateTime @default(now())
+
+  @@map("log_auditoria")
+}
+
+enum TipoDia {
+  HABIL
+  SABADO
+  DOMINGO_FESTIVO
+}

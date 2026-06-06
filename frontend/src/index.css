@@ -1,0 +1,322 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   TEMA: OSCURO (default)
+   Centro de control industrial — fondo casi negro, ámbar
+   ============================================================ */
+:root,
+:root[data-theme="oscuro"] {
+  --bg-base:     #070a10;
+  --bg-surface:  #0d1117;
+  --bg-elevated: #161b24;
+  --bg-border:   #1e2a38;
+
+  --text-primary: #e2e8f0;
+  --text-muted:   #64748b;
+  --text-subtle:  #334155;
+
+  --accent:       #f59e0b;
+  --accent-dim:   rgba(245, 158, 11, 0.15);
+  --accent-border:rgba(245, 158, 11, 0.25);
+
+  /* Mantenidos para compatibilidad */
+  --accent-amber:      #f59e0b;
+  --accent-amber-dim:  rgba(245, 158, 11, 0.15);
+
+  --accent-green:     #22c55e;
+  --accent-green-dim: rgba(34, 197, 94, 0.12);
+  --accent-red:       #ef4444;
+  --accent-red-dim:   rgba(239, 68, 68, 0.12);
+  --accent-cyan:      #06b6d4;
+  --accent-cyan-dim:  rgba(6, 182, 212, 0.12);
+
+  --grid-line-color: rgba(30, 42, 56, 0.35);
+
+  --scrollbar-track: #0d1117;
+  --scrollbar-thumb: #1e2a38;
+
+  --input-bg:     #070a10;
+  --input-border: #1e2a38;
+  --input-focus:  rgba(245, 158, 11, 0.3);
+
+  --modal-backdrop: rgba(0, 0, 0, 0.75);
+  --shadow-card: 0 2px 12px rgba(0,0,0,0.4);
+}
+
+/* ============================================================
+   TEMA: CLARO
+   Modo diurno profesional — fondos blancos, texto oscuro
+   ============================================================ */
+:root[data-theme="claro"] {
+  --bg-base:     #f1f5f9;
+  --bg-surface:  #ffffff;
+  --bg-elevated: #f8fafc;
+  --bg-border:   #e2e8f0;
+
+  --text-primary: #0f172a;
+  --text-muted:   #475569;
+  --text-subtle:  #94a3b8;
+
+  --accent:       #b45309;
+  --accent-dim:   rgba(180, 83, 9, 0.1);
+  --accent-border:rgba(180, 83, 9, 0.2);
+
+  --accent-amber:      #b45309;
+  --accent-amber-dim:  rgba(180, 83, 9, 0.1);
+
+  --accent-green:     #15803d;
+  --accent-green-dim: rgba(21, 128, 61, 0.1);
+  --accent-red:       #b91c1c;
+  --accent-red-dim:   rgba(185, 28, 28, 0.1);
+  --accent-cyan:      #0369a1;
+  --accent-cyan-dim:  rgba(3, 105, 161, 0.1);
+
+  --grid-line-color: rgba(148, 163, 184, 0.2);
+
+  --scrollbar-track: #f1f5f9;
+  --scrollbar-thumb: #cbd5e1;
+
+  --input-bg:     #ffffff;
+  --input-border: #cbd5e1;
+  --input-focus:  rgba(180, 83, 9, 0.2);
+
+  --modal-backdrop: rgba(15, 23, 42, 0.6);
+  --shadow-card: 0 2px 12px rgba(15,23,42,0.1);
+}
+
+/* ============================================================
+   TEMA: TRANSMETRO GT
+   Colores oficiales — azul institucional MuniGuate + rojo Transmetro
+   Azul: #003087 (Pantone 286 C) — color oficial de la Municipalidad de Guatemala
+   Rojo: #E31837 (Pantone 186 C) — color de los buses Transmetro
+   Dorado: #FFD100 — acento complementario (sello Municipalidad)
+   ============================================================ */
+:root[data-theme="transmetro"] {
+  --bg-base:     #02134a;
+  --bg-surface:  #071d6b;
+  --bg-elevated: #0d2780;
+  --bg-border:   rgba(255, 255, 255, 0.12);
+
+  --text-primary: #ddeaff;
+  --text-muted:   #7b9fd4;
+  --text-subtle:  #2d4fa8;
+
+  /* Dorado MuniGuate como acento primario (botones, nav activo) */
+  --accent:       #FFD100;
+  --accent-dim:   rgba(255, 209, 0, 0.15);
+  --accent-border:rgba(255, 209, 0, 0.3);
+
+  --accent-amber:      #FFD100;
+  --accent-amber-dim:  rgba(255, 209, 0, 0.15);
+
+  --accent-green:     #22c55e;
+  --accent-green-dim: rgba(34, 197, 94, 0.12);
+
+  /* Rojo Transmetro para alertas */
+  --accent-red:       #E31837;
+  --accent-red-dim:   rgba(227, 24, 55, 0.15);
+
+  /* Azul claro para información */
+  --accent-cyan:      #60a5fa;
+  --accent-cyan-dim:  rgba(96, 165, 250, 0.12);
+
+  --grid-line-color: rgba(50, 100, 200, 0.2);
+
+  --scrollbar-track: #071d6b;
+  --scrollbar-thumb: rgba(255,255,255,0.1);
+
+  --input-bg:     #02134a;
+  --input-border: rgba(255, 255, 255, 0.15);
+  --input-focus:  rgba(255, 209, 0, 0.25);
+
+  --modal-backdrop: rgba(0, 0, 0, 0.8);
+  --shadow-card: 0 2px 20px rgba(0,0,50,0.5);
+}
+
+/* ============================================================
+   BASE
+   ============================================================ */
+@layer base {
+  * { box-sizing: border-box; }
+
+  html {
+    font-family: 'Barlow', sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--bg-base);
+    color: var(--text-primary);
+    background-image:
+      linear-gradient(var(--grid-line-color) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line-color) 1px, transparent 1px);
+    background-size: 24px 24px;
+    transition: background-color 0.25s ease, color 0.25s ease;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar       { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+  ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb:hover { filter: brightness(1.4); }
+
+  /* Selection */
+  ::selection {
+    background: var(--accent-dim);
+    color: var(--accent);
+  }
+}
+
+/* ============================================================
+   COMPONENTES
+   ============================================================ */
+@layer components {
+
+  .panel {
+    background-color: var(--bg-surface);
+    border: 1px solid var(--bg-border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+  }
+
+  .panel-elevated {
+    background-color: var(--bg-elevated);
+    border: 1px solid var(--bg-border);
+    border-radius: 8px;
+    box-shadow: var(--shadow-card);
+  }
+
+  /* ── Badges ── */
+  .badge {
+    @apply inline-flex items-center gap-1 px-2 py-0.5 rounded text-xs font-display font-medium uppercase tracking-wide;
+  }
+  .badge-green  { background: var(--accent-green-dim); color: var(--accent-green); border: 1px solid rgba(34,197,94,0.25); }
+  .badge-red    { background: var(--accent-red-dim);   color: var(--accent-red);   border: 1px solid rgba(239,68,68,0.25); }
+  .badge-amber  { background: var(--accent-amber-dim); color: var(--accent-amber); border: 1px solid var(--accent-border); }
+  .badge-cyan   { background: var(--accent-cyan-dim);  color: var(--accent-cyan);  border: 1px solid rgba(6,182,212,0.25); }
+  .badge-muted  { background: var(--bg-elevated);      color: var(--text-muted);   border: 1px solid var(--bg-border); }
+
+  /* ── Botones ── */
+  .btn-primary {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded text-sm font-display font-semibold uppercase tracking-wide transition-all duration-200;
+    background-color: var(--accent);
+    color: var(--bg-base);
+  }
+  .btn-primary:hover {
+    filter: brightness(1.1);
+    box-shadow: 0 0 16px var(--accent-dim);
+  }
+  .btn-ghost {
+    @apply inline-flex items-center gap-2 px-4 py-2 rounded text-sm font-display font-medium uppercase tracking-wide transition-all duration-200;
+    background: transparent;
+    color: var(--text-muted);
+    border: 1px solid var(--bg-border);
+  }
+  .btn-ghost:hover {
+    background: var(--bg-elevated);
+    color: var(--text-primary);
+    border-color: var(--text-subtle);
+  }
+  .btn-danger {
+    @apply inline-flex items-center gap-2 px-3 py-1.5 rounded text-xs font-display font-medium uppercase tracking-wide transition-all duration-200;
+    background: var(--accent-red-dim);
+    color: var(--accent-red);
+    border: 1px solid rgba(239,68,68,0.25);
+  }
+  .btn-danger:hover { filter: brightness(1.15); }
+
+  /* ── Inputs ── */
+  .input-dark {
+    @apply w-full px-3 py-2 text-sm rounded transition-all duration-150;
+    background-color: var(--input-bg);
+    border: 1px solid var(--input-border);
+    color: var(--text-primary);
+    font-family: 'Barlow', sans-serif;
+  }
+  .input-dark::placeholder { color: var(--text-subtle); }
+  .input-dark:focus {
+    outline: none;
+    border-color: var(--accent);
+    box-shadow: 0 0 0 2px var(--input-focus);
+  }
+
+  .label-dark {
+    @apply block text-xs font-display font-medium uppercase tracking-wider mb-1.5;
+    color: var(--text-muted);
+  }
+
+  /* ── Tipografía de página ── */
+  .page-title {
+    @apply font-display font-bold uppercase tracking-tight;
+    font-size: 1.75rem;
+    line-height: 1.1;
+    color: var(--text-primary);
+  }
+  .page-subtitle {
+    @apply font-body text-sm mt-1;
+    color: var(--text-muted);
+  }
+
+  /* ── Indicador en vivo ── */
+  .live-dot {
+    @apply inline-block w-2 h-2 rounded-full;
+    background-color: var(--accent-green);
+    box-shadow: 0 0 6px var(--accent-green);
+    animation: livePulse 2s ease-in-out infinite;
+  }
+
+  .data-mono {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8125rem;
+  }
+}
+
+/* ============================================================
+   UTILIDADES
+   ============================================================ */
+@layer utilities {
+  .text-amber        { color: var(--accent-amber); }
+  .text-transit-green{ color: var(--accent-green); }
+  .text-transit-red  { color: var(--accent-red); }
+  .text-transit-cyan { color: var(--accent-cyan); }
+  .text-primary      { color: var(--text-primary); }
+  .text-muted        { color: var(--text-muted); }
+  .border-transit    { border-color: var(--bg-border); }
+  .bg-surface        { background-color: var(--bg-surface); }
+  .bg-elevated       { background-color: var(--bg-elevated); }
+  .bg-base           { background-color: var(--bg-base); }
+
+  .animate-fade-up  { animation: fadeUp  0.4s ease forwards; }
+  .animate-slide-in { animation: slideIn 0.3s ease forwards; }
+}
+
+/* ============================================================
+   ANIMACIONES
+   ============================================================ */
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes slideIn {
+  from { opacity: 0; transform: translateX(-8px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes livePulse {
+  0%,100% { opacity:1; box-shadow: 0 0 6px var(--accent-green); }
+  50%      { opacity:.6; box-shadow: 0 0 2px var(--accent-green); }
+}
+
+/* ============================================================
+   TRANSICIONES DE TEMA — elementos que deben suavizarse
+   ============================================================ */
+aside, main, .panel, .panel-elevated,
+[style*="--bg-surface"], [style*="--bg-elevated"],
+[style*="background: var(--bg"] {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.2s ease,
+    color 0.2s ease;
+}

@@ -1,0 +1,36 @@
+# Dependencias
+node_modules/
+
+# Variables de entorno (contienen contraseñas)
+.env
+backend/.env
+*.env.local
+
+# Archivos sensibles
+CREDENCIALES.txt
+
+# Build del frontend
+frontend/dist/
+
+# Logs
+*.log
+npm-debug.log*
+
+# Claude Code
+.claude/
+
+# IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Docker volumes locales
+postgres_data/
+
+# Documentos
+docs/

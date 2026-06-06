@@ -1,0 +1,62 @@
+version: '3.8'
+
+services:
+
+  # ─────────────────────────────────────────
+  # BASE DE DATOS — PostgreSQL 15
+  # ─────────────────────────────────────────
+  postgres:
+    image: postgres:15-alpine
+    container_name: transmetro_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: transmetro
+      POSTGRES_PASSWORD: transmetro123
+      POSTGRES_DB: transmetro_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U transmetro -d transmetro_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # ─────────────────────────────────────────
+  # BACKEND — Node.js + Express + Prisma
+  # ─────────────────────────────────────────
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: transmetro_api
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgresql://transmetro:transmetro123@postgres:5432/transmetro_db
+      JWT_SECRET: transmetro-guatemala-secret-2024-techie-gt
+      PORT: 3001
+      NODE_ENV: production
+    ports:
+      - "3001:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  # ─────────────────────────────────────────
+  # FRONTEND — React + Nginx
+  # ─────────────────────────────────────────
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: transmetro_web
+    restart: unless-stopped
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+    name: transmetro_postgres_data
